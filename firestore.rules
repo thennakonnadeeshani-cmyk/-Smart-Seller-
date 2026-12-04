@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+
+    match /listings/{listingId} {
+      allow read: if resource.data.status == 'live' || (signedIn() && (resource.data.sellerUid == request.auth.uid || isAdmin()));
+
+      allow create: if signedIn()
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerEmail == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.paymentStatus == 'not_paid'
+        && request.resource.data.verified == false;
+
+      allow update: if signedIn() && (
+        (
+          isAdmin()
+          && (
+            request.resource.data.status != 'live'
+            || resource.data.paymentStatus == 'paid'
+          )
+        )
+        || (
+          resource.data.sellerUid == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'pending'
+          && request.resource.data.paymentStatus == 'not_paid'
+          && request.resource.data.sellerUid == resource.data.sellerUid
+        )
+      );
+
+      allow delete: if signedIn() && (isAdmin() || resource.data.sellerUid == request.auth.uid);
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && !request.resource.data.keys().hasAny(['role', 'admin']);
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
