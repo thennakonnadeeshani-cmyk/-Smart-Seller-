@@ -77,6 +77,24 @@ footer{background:var(--primary-dark);color:#cdd9f0;margin-top:40px;padding:28px
 .searchbar{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .searchbar input,.searchbar select{flex:1;min-width:140px;padding:11px;border:1px solid var(--border);border-radius:8px}
 @media(max-width:640px){form .row{grid-template-columns:1fr}.hero h1{font-size:1.5rem}}
+
+/* SMART SELLER red & gold marketplace theme */
+:root{--primary:#8d0008;--primary-dark:#3d0004;--accent:#ffd12a;--bg:#fff0ee;--card:#fff;--text:#211317;--muted:#75656a;--success:#16834b;--danger:#c62828;--border:#ead1cf;--radius:12px}
+body{background:linear-gradient(180deg,#fff7f5 0%,#f8e3df 100%);font-family:'Segoe UI',Arial,sans-serif}
+a{color:#8d0008}header{background:linear-gradient(100deg,#320004,#870008 55%,#3b0004);border-bottom:3px solid #f7c91f;box-shadow:0 4px 18px #41000655}
+.topbar{max-width:1500px;min-height:76px;gap:18px}.logo{font-size:1.65rem;color:#ffdc45;text-shadow:0 2px 4px #170000;white-space:nowrap}.logo:before{content:'🌍';font-size:2.25rem;filter:drop-shadow(0 0 7px #ffd22a)}.logo span{color:#fff1a0}
+nav{justify-content:center;gap:5px}nav a{color:#fff4d0;border-radius:0;border-bottom:2px solid transparent;padding:13px 12px;font-weight:650}nav a:hover,nav a.active{background:#ffffff12;color:#ffdb37;border-bottom-color:#ffd12a}
+.controls select,.controls button{background:#4b0008;color:#fff5d1;border:1px solid #e5b91b;border-radius:18px}
+.btn{background:linear-gradient(180deg,#ffe45c,#ffb900);color:#3b0800;border:1px solid #e2a800;border-radius:9px;box-shadow:0 2px 5px #72000b22}.btn-outline{border:2px solid #97000a;color:#8d0008;background:#fff8f5}.btn-outline:hover{background:#8d0008;color:#fff}
+main{max-width:1500px;padding:18px 20px}.hero{border-radius:0;background:radial-gradient(circle at 16% 48%,#ffbd1b 0,#9c0908 18%,transparent 36%),radial-gradient(circle at 90% 40%,#b51219 0,#4b0005 35%,transparent 60%),linear-gradient(105deg,#3b0004,#a50008 48%,#350004);border-bottom:7px solid #ffcf25;box-shadow:0 8px 22px #5d000633;text-align:left;min-height:235px;padding:36px 8%;position:relative;overflow:hidden}
+.hero:after{content:'🌐';position:absolute;right:9%;top:15px;font-size:9rem;opacity:.12}.hero h1{font-size:clamp(2rem,4vw,4rem);font-style:italic;font-weight:900;color:#ffe13d;text-shadow:0 3px 2px #5b0000,0 0 16px #ffb000;letter-spacing:1px}.hero p{margin:0 0 18px;max-width:620px;font-size:1.2rem;font-weight:700;color:#fff}.hero .stats{justify-content:flex-start;margin-top:18px}.stat{background:#ffffff14;border:1px solid #ffdc46;color:#fff5cf}.stat b{color:#ffe044}
+.section-title{color:#fff;background:linear-gradient(90deg,#780008,#a4000b,#500006);padding:9px 14px;border-radius:9px;margin:18px 0 10px;border:1px solid #e3b821;box-shadow:0 2px 6px #5d000622}.grid{gap:12px}.grid-4{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.cat-card{background:linear-gradient(150deg,#93000a,#4b0005);color:#fff1ad;border:1px solid #e8bd25;border-radius:10px;padding:12px 8px;box-shadow:0 3px 8px #5d000622}.cat-card .icon{font-size:1.8rem;color:#ffd32b}.cat-card:hover{transform:translateY(-2px);box-shadow:0 6px 14px #5d000633}
+#featuredGrid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.card{border-color:#e6d1cf;box-shadow:0 3px 12px #4c000612}.card:hover{box-shadow:0 7px 20px #7d000022}.listing .img{height:155px;background:linear-gradient(135deg,#f2f3fa,#fff)}.listing .price{color:#c40016}.badge-cat{background:#fff1c2;color:#7d0007}.badge-verified{background:#e8f7ee;color:#16834b}
+.fee-box{background:#fff6d8;border-color:#e8c34a}.fee-box .amount{color:#a0000a}.tabs button.active{background:#8d0008;color:#fff;border-color:#8d0008}footer{background:linear-gradient(100deg,#350004,#8b0008,#350004);color:#ffe9a0;border-top:4px solid #f2c522;padding:30px 18px}
+.home-columns{display:grid;grid-template-columns:minmax(190px,245px) minmax(0,1fr) minmax(190px,255px);gap:16px;align-items:start;margin-top:18px}.home-panel{background:#fff;border:1px solid #e8d0cd;border-radius:11px;overflow:hidden;box-shadow:0 3px 12px #50000615;margin-bottom:12px}.home-panel h3{background:linear-gradient(90deg,#8d0008,#4b0005);color:#fff;padding:10px 13px;font-size:1rem}.home-panel .inside{padding:12px}.home-panel input{margin-bottom:8px}.home-cats{display:flex;flex-direction:column;gap:0}.home-cats button{border:0;border-bottom:1px solid #f0e4e2;background:#fff;text-align:left;padding:6px 7px;color:#302328;cursor:pointer}.home-cats button:hover{color:#a0000a;background:#fff5e7}.home-products .section-title{margin-top:0}.home-products #featuredGrid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.home-cta{display:block;width:100%;margin-top:8px}.home-safe{background:linear-gradient(120deg,#f8b600,#ffe45c);color:#4c1700;border:1px solid #d99a00;border-radius:9px;padding:12px;text-align:center;font-weight:800}
+@media(max-width:900px){.home-columns{grid-template-columns:1fr 1fr}.home-products{grid-column:1/-1;grid-row:1}.topbar{justify-content:center}}
+@media(max-width:620px){.home-columns{grid-template-columns:1fr}.home-products{grid-column:auto;grid-row:auto}.hero{padding:28px 20px}.hero:after{right:-20px;font-size:6rem}.hero h1{font-size:2rem}.topbar{gap:8px}.logo{font-size:1.25rem}nav{justify-content:center}}
+
 </style>
 <base target="_blank">
 </head>
@@ -121,11 +139,33 @@ footer{background:var(--primary-dark);color:#cdd9f0;margin-top:40px;padding:28px
     </div>
   </div>
 
-  <h2 class="section-title" data-i18n="cats">Categories</h2>
+  <h2 class="section-title" data-i18n="cats">Shop by Category</h2>
   <div class="grid grid-4" id="catGrid"></div>
 
-  <h2 class="section-title"><span data-i18n="featured">Featured Listings</span></h2>
-  <div class="grid grid-3" id="featuredGrid"></div>
+  <div class="home-columns">
+    <aside>
+      <div class="home-panel"><h3>🔎 Search Products</h3><div class="inside">
+        <input id="homeSearch" placeholder="Search here…" aria-label="Search products">
+        <button class="btn home-cta" onclick="$('searchQ').value=$('homeSearch').value;showPage('buy')">Search Products</button>
+      </div></div>
+      <div class="home-panel"><h3>📂 Filter by Category</h3><div class="inside home-cats" id="homeCategoryLinks"></div></div>
+      <div class="home-safe">🛡 Safe &amp; Secure Shopping</div>
+    </aside>
+    <div class="home-products">
+      <h2 class="section-title"><span>⭐ Featured Products</span><button class="btn btn-sm" onclick="showPage('buy')">View All →</button></h2>
+      <div class="grid grid-3" id="featuredGrid"></div>
+    </div>
+    <aside>
+      <div class="home-panel"><h3>👤 Seller Registration</h3><div class="inside" style="text-align:center">
+        <p>Pay the 5% service fee and submit your listing for review.</p>
+        <button class="btn home-cta" onclick="showPage('sell')">Register as Seller</button>
+      </div></div>
+      <div class="home-panel"><h3>✉️ Contact Us</h3><div class="inside" style="text-align:center">
+        <p>Have a question? We’re here to help!</p>
+        <button class="btn home-cta" onclick="showPage('contact')">Go to Contact Page</button>
+      </div></div>
+    </aside>
+  </div>
 </section>
 
 <!-- ============ BUY / LISTINGS ============ -->
@@ -273,6 +313,35 @@ footer{background:var(--primary-dark);color:#cdd9f0;margin-top:40px;padding:28px
 
 <footer>SMART SELLER © 2026 • Buy • Sell • Connect • Worldwide • 5 Languages • LKR &amp; USD</footer>
 <div class="toast" id="toast"></div>
+
+
+<!-- Firebase SDK setup -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  import { getStorage } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB70WOMtjMAC8OJTAJddD2KU_UvCcu5JPU",
+    authDomain: "smart-seller-401dc.firebaseapp.com",
+    projectId: "smart-seller-401dc",
+    storageBucket: "smart-seller-401dc.firebasestorage.app",
+    messagingSenderId: "684147987440",
+    appId: "1:684147987440:web:1b72b1d713e75079e24335"
+  };
+
+  const firebaseApp = initializeApp(firebaseConfig);
+  const firebaseAuth = getAuth(firebaseApp);
+  const firestoreDb = getFirestore(firebaseApp);
+  const firebaseStorage = getStorage(firebaseApp);
+
+  // Available for the next integration steps.
+  window.firebaseApp = firebaseApp;
+  window.firebaseAuth = firebaseAuth;
+  window.firestoreDb = firestoreDb;
+  window.firebaseStorage = firebaseStorage;
+</script>
 
 <script>
 /* ---------- DATA ---------- */
@@ -434,6 +503,7 @@ $('searchCountry').innerHTML='<option value="">All Countries</option>'+COUNTRIES
 $('p_cat').innerHTML=CATEGORIES.map(c=>`<option value="${c.id}">${c.icon} ${c.id}</option>`).join('');
 $('searchCat').innerHTML='<option value="">All Categories</option>'+CATEGORIES.map(c=>`<option value="${c.id}">${c.id}</option>`).join('');
 $('catGrid').innerHTML=CATEGORIES.map(c=>`<div class="card cat-card" onclick="showPage('buy');$('searchCat').value='${c.id}';renderListings()"><span class="icon">${c.icon}</span>${c.id}</div>`).join('');
+$('homeCategoryLinks').innerHTML=CATEGORIES.slice(0,8).map(c=>`<button type="button" onclick="showPage('buy');$('searchCat').value='${c.id}';renderListings()">${c.icon} &nbsp; ${c.id} <span style="float:right">›</span></button>`).join('');
 $('featuredGrid').innerHTML=listings.slice(0,3).map(cardHTML).join('');
 $('statListings').textContent=listings.filter(l=>l.status==='live').length;
 document.querySelectorAll('#mainNav a').forEach(a=>a.addEventListener('click',()=>showPage(a.dataset.page)));
@@ -441,20 +511,5 @@ document.querySelectorAll('#mainNav a').forEach(a=>a.addEventListener('click',()
 </body>
 </html>
 
-
-
-
-    
- 
-
-
-
-    
-
-
-
-    
-
- 
 
   
