@@ -9,17 +9,25 @@ service cloud.firestore {
 
       allow create: if signedIn()
         && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.sellerEmail == request.auth.token.email
         && request.resource.data.status == 'pending'
-        && request.resource.data.paymentStatus == 'not_started'
+        && request.resource.data.paymentStatus == 'not_paid'
         && request.resource.data.verified == false;
 
       allow update: if signedIn() && (
-        isAdmin()
+        (
+          isAdmin()
+          && (
+            request.resource.data.status != 'live'
+            || resource.data.paymentStatus == 'paid'
+          )
+        )
         || (
           resource.data.sellerUid == request.auth.uid
+          && resource.data.status == 'pending'
           && request.resource.data.status == 'pending'
-          && request.resource.data.paymentStatus == 'not_started'
-          && !('sellerUid' in request.resource.data.diff(resource.data).affectedKeys)
+          && request.resource.data.paymentStatus == 'not_paid'
+          && request.resource.data.sellerUid == resource.data.sellerUid
         )
       );
 
@@ -28,13 +36,12 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create, update: if signedIn() && request.auth.uid == uid
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
         && !request.resource.data.keys().hasAny(['role', 'admin']);
       allow delete: if isAdmin();
     }
 
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /{document=**} { allow read, write: if false; }
   }
 }
