@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact-message inbox — SMART SELLER</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;padding:24px;font:15px/1.5 system-ui,Arial,sans-serif;background:#fff7f5;color:#211317}main{max-width:1050px;margin:3vh auto}.panel,.message{background:#fff;border:1px solid #ead1cf;border-radius:12px;padding:20px;margin:14px 0}.message h3{margin:0 0 4px;color:#8d0008}.muted{color:#75656a}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}input,textarea,button{font:inherit;padding:10px;border:1px solid #cdb8b5;border-radius:8px}input,textarea{width:100%;margin:5px 0 12px}textarea{min-height:100px}button,.button{background:#8d0008;color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.6}a{color:#8d0008}.danger{color:#8d0008}#inbox[hidden],#login[hidden],#denied[hidden]{display:none}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top"><h1>Contact-message inbox</h1><a href="/">Back to website</a></div>
+    <section class="panel" id="login">
+      <h2>Administrator sign in</h2>
+      <p>Use an existing administrator account. This page does not create accounts or grant administrator access.</p>
+      <form id="loginForm"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button id="loginButton">Sign in</button></form>
+      <p id="loginError" class="danger" role="alert"></p>
+    </section>
+    <section class="panel" id="denied" hidden><p class="danger">This account does not have the administrator permission required to view messages.</p><button id="deniedSignOut">Sign out</button></section>
+    <section id="inbox" hidden>
+      <div class="top"><p id="signedInAs" class="muted"></p><button id="signOut">Sign out</button></div>
+      <p>Replies are saved in the inbox. Use “Reply by email” to open your mail app and send the reply to the sender.</p>
+      <div id="messages"><p>Loading messages…</p></div>
+    </section>
+  </main>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { getFirestore, collection, onSnapshot, orderBy, query, doc, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+    const firebaseConfig = {authDomain:'smart-seller-401dc.firebaseapp.com',projectId:'smart-seller-401dc',storageBucket:'smart-seller-401dc.firebasestorage.app',messagingSenderId:'684147987440',appId:'1:684147987440:web:1b72b1d713e75079e24335'};
+    const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    let stopListening = null;
+    $('loginForm').addEventListener('submit', async event => {
+      event.preventDefault(); $('loginButton').disabled = true; $('loginError').textContent = '';
+      try { await signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value); }
+      catch (error) { $('loginError').textContent = 'Sign-in failed. Check your details and try again.'; }
+      finally { $('loginButton').disabled = false; }
+    });
+    async function endSession(){try{await signOut(auth)}catch(error){console.error(error)}}
+    $('signOut').addEventListener('click', endSession); $('deniedSignOut').addEventListener('click', endSession);
+    onAuthStateChanged(auth, async user => {
+      if (stopListening) { stopListening(); stopListening = null; }
+      $('login').hidden = !!user; $('inbox').hidden = true; $('denied').hidden = true;
+      if (!user) return;
+      try {
+        const token = await user.getIdTokenResult(true);
+        if (token.claims.admin !== true) { $('denied').hidden = false; return; }
+        $('signedInAs').textContent = `Signed in as ${user.email || 'administrator'}`;
+        $('inbox').hidden = false;
+        stopListening = onSnapshot(query(collection(db, 'contactMessages'), orderBy('createdAt', 'desc')), snapshot => {
+          const host = $('messages');
+          if (snapshot.empty) { host.innerHTML = '<p class="panel">No messages yet.</p>'; return; }
+          host.innerHTML = snapshot.docs.map(item => {
+            const m = item.data(), date = m.createdAt?.toDate ? m.createdAt.toDate().toLocaleString() : 'Just received';
+            return `<article class="message" data-message-id="${escapeHTML(item.id)}"><h3>${escapeHTML(m.name)}</h3><div class="muted">${escapeHTML(m.email)} · ${escapeHTML(date)} · ${escapeHTML(m.status || 'open')}</div><p>${escapeHTML(m.message).replace(/\n/g, '<br>')}</p><label for="reply-${escapeHTML(item.id)}">Admin reply</label><textarea id="reply-${escapeHTML(item.id)}" maxlength="5000">${escapeHTML(m.reply || '')}</textarea><button type="button" class="saveReply">Save reply</button> <a class="button emailReply" href="mailto:${encodeURIComponent(m.email || '')}?subject=${encodeURIComponent('Re: SMART SELLER contact message')}">Reply by email</a><span class="muted replyStatus" aria-live="polite"></span></article>`;
+          }).join('');
+          host.querySelectorAll('.saveReply').forEach(button => button.addEventListener('click', async () => {
+            const card = button.closest('[data-message-id]'), status = card.querySelector('.replyStatus'), reply = card.querySelector('textarea').value.trim();
+            if (!reply) { status.textContent = 'Please write a reply first.'; return; }
+            button.disabled = true; status.textContent = 'Saving…';
+            try {
+              await updateDoc(doc(db, 'contactMessages', card.dataset.messageId), {reply, status:'replied', repliedAt:serverTimestamp()});
+              status.textContent = 'Reply saved. Send it using “Reply by email” if you want the sender to receive it.';
+            } catch (error) { console.error(error); status.textContent = 'Could not save. Check your admin access and try again.'; }
+            finally { button.disabled = false; }
+          }));
+        }, error => { console.error(error); $('messages').innerHTML = '<p class="panel danger">Could not load messages. Confirm Firestore rules are deployed and this account has the admin claim.</p>'; });
+      } catch (error) { console.error(error); $('denied').hidden = false; }
+    });
+  </script>
+</body>
+</html>
