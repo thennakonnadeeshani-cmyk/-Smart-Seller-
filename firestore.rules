@@ -42,6 +42,32 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Anyone can submit a contact form, but only an admin can read or respond.
+    match /contactMessages/{messageId} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'message', 'status', 'reply', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'email', 'message', 'status', 'reply', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.message.size() <= 5000
+        && request.resource.data.status == 'open'
+        && request.resource.data.reply == ''
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply', 'status', 'repliedAt'])
+        && request.resource.data.reply is string
+        && request.resource.data.reply.size() > 0
+        && request.resource.data.reply.size() <= 5000
+        && request.resource.data.status == 'replied'
+        && request.resource.data.repliedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
