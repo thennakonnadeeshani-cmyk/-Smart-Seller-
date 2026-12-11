@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact SMART SELLER</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;padding:24px;font:16px/1.5 system-ui,Arial,sans-serif;background:#fff7f5;color:#211317}.card{max-width:680px;margin:6vh auto;padding:28px;background:#fff;border:1px solid #ead1cf;border-radius:14px;box-shadow:0 10px 30px #3d000410}h1{color:#8d0008}label{display:block;margin:16px 0 6px;font-weight:600}input,textarea,button{width:100%;padding:12px;border:1px solid #cdb8b5;border-radius:8px;font:inherit}textarea{min-height:160px;resize:vertical}button{margin-top:18px;background:#8d0008;color:#fff;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.notice{min-height:1.5em;margin-top:12px}.back{color:#8d0008}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Contact SMART SELLER</h1>
+    <p>Send a message to our team. Messages are stored securely for the administrator to review.</p>
+    <form id="contactForm">
+      <label for="name">Your name</label><input id="name" name="name" autocomplete="name" minlength="2" maxlength="100" required>
+      <label for="email">Your email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <label for="message">Message</label><textarea id="message" name="message" minlength="10" maxlength="5000" required></textarea>
+      <button id="sendButton" type="submit">Send message</button>
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    </form>
+    <a class="back" href="/">Back to SMART SELLER</a>
+  </main>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+    const firebaseConfig = {authDomain:'smart-seller-401dc.firebaseapp.com',projectId:'smart-seller-401dc',storageBucket:'smart-seller-401dc.firebasestorage.app',messagingSenderId:'684147987440',appId:'1:684147987440:web:1b72b1d713e75079e24335'};
+    const db = getFirestore(initializeApp(firebaseConfig));
+    const form = document.getElementById('contactForm');
+    const button = document.getElementById('sendButton');
+    const notice = document.getElementById('notice');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      button.disabled = true;
+      notice.textContent = 'Sending…';
+      try {
+        await addDoc(collection(db, 'contactMessages'), {
+          name: form.elements.name.value.trim(),
+          email: form.elements.email.value.trim(),
+          message: form.elements.message.value.trim(),
+          status: 'open', reply: '', createdAt: serverTimestamp()
+        });
+        form.reset();
+        notice.textContent = 'Your message was sent. The site administrator will review it.';
+      } catch (error) {
+        console.error('Unable to submit contact message', error);
+        notice.textContent = 'Sorry, your message could not be sent. Please try again later.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
