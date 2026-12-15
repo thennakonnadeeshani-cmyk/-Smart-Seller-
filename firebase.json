@@ -1,6 +1,7 @@
 {
   "firestore": { "rules": "firestore.rules" },
   "storage": { "rules": "storage.rules" },
+  "functions": { "source": "functions" },
   "hosting": {
     "public": ".",
     "ignore": ["firebase.json", "firestore.rules", "storage.rules", ".github/**", "**/node_modules/**"]

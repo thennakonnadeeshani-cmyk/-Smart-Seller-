@@ -43,12 +43,16 @@ In Google Cloud Console, open the Web API key used by this project:
 
 ## Payment integration
 
-The repository intentionally does **not** claim that listing submission is payment completion. It must be connected to a server-side payment provider before use:
+The repository includes Stripe Checkout and a signed Stripe webhook.
 
-1. Choose Stripe, PayPal, PayHere, or another approved provider.
-2. Create a server endpoint or Cloud Function to calculate and create the payment session.
-3. Verify the provider's signed webhook before updating a listing's `paymentStatus` and status.
-4. Publish a listing only after payment verification and moderator approval.
+1. Authenticate Firebase CLI: `firebase login`.
+2. Set secrets:
+   `firebase functions:secrets:set STRIPE_SECRET_KEY`
+   `firebase functions:secrets:set STRIPE_WEBHOOK_SECRET`
+3. Optionally set `APP_BASE_URL` in `functions/.env` for a different hosted site URL.
+4. Deploy: `firebase deploy --only firestore:rules,storage:rules,functions,hosting`.
+5. In Stripe Dashboard, register the deployed `stripeWebhook` URL and subscribe to `checkout.session.completed`.
+6. Publish a listing only after payment verification and moderator approval.
 
 ## Languages
 
