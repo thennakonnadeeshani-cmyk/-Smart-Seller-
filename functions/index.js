@@ -12,6 +12,7 @@ const stripeWebhookSecret = defineSecret("STRIPE_WEBHOOK_SECRET");
 const appBaseUrl = defineString("APP_BASE_URL", {
   default: "https://smart-seller-401dc.web.app",
 });
+const SELLER_AGREEMENT_VERSION = "2026-12-15-v1";
 
 async function stripeRequest(secret, path, form) {
   const response = await fetch(`https://api.stripe.com/v1/${path}`, {
@@ -44,6 +45,14 @@ exports.createStripeCheckout = onCall(
     }
     if (data.status !== "pending" || data.paymentStatus !== "not_paid") {
       throw new HttpsError("failed-precondition", "Listing is not awaiting payment");
+    }
+    if (data.sellerAgreementAccepted !== true ||
+        data.sellerAgreementVersion !== SELLER_AGREEMENT_VERSION ||
+        !data.sellerAgreementAcceptedAt) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Seller Agreement acceptance is required"
+      );
     }
     const currency = String(data.currency || "").toLowerCase();
     if (!["usd", "lkr"].includes(currency)) {
@@ -137,6 +146,12 @@ exports.stripeWebhook = onRequest(
         return;
       }
       const listingData = listing.data();
+      if (listingData.sellerAgreementAccepted !== true ||
+          listingData.sellerAgreementVersion !== SELLER_AGREEMENT_VERSION ||
+          !listingData.sellerAgreementAcceptedAt) {
+        response.status(400).send("Seller Agreement acceptance is missing");
+        return;
+      }
       const expectedAmount = Math.round(Number(listingData.price) * 100);
       if (session.metadata?.sellerUid !== listingData.sellerUid ||
           session.amount_total !== expectedAmount ||

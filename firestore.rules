@@ -12,10 +12,15 @@ service cloud.firestore {
           'title', 'category', 'condition', 'description', 'price',
           'currency', 'country', 'city', 'sellerName', 'phone',
           'sellerUid', 'sellerEmail', 'status', 'paymentStatus',
-          'verified', 'imageUrls', 'createdAt', 'updatedAt'
+          'verified', 'imageUrls', 'sellerAgreementAccepted',
+          'sellerAgreementVersion', 'sellerAgreementAcceptedAt',
+          'createdAt', 'updatedAt'
         ])
         && request.resource.data.sellerUid == request.auth.uid
         && request.resource.data.sellerEmail == request.auth.token.email
+        && request.resource.data.sellerAgreementAccepted == true
+        && request.resource.data.sellerAgreementVersion == '2026-12-15-v1'
+        && request.resource.data.sellerAgreementAcceptedAt == request.time
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 1
         && request.resource.data.description is string
