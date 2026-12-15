@@ -8,26 +8,63 @@ service cloud.firestore {
       allow read: if resource.data.status == 'live' || (signedIn() && (resource.data.sellerUid == request.auth.uid || isAdmin()));
 
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'title', 'category', 'condition', 'description', 'price',
+          'currency', 'country', 'city', 'sellerName', 'phone',
+          'sellerUid', 'sellerEmail', 'status', 'paymentStatus',
+          'verified', 'imageUrls', 'createdAt', 'updatedAt'
+        ])
         && request.resource.data.sellerUid == request.auth.uid
         && request.resource.data.sellerEmail == request.auth.token.email
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 1
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
         && request.resource.data.status == 'pending'
         && request.resource.data.paymentStatus == 'not_paid'
         && request.resource.data.verified == false;
 
       allow update: if signedIn() && (
+        // Admins may moderate status only. Payment fields are backend-only.
         (
           isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'verified', 'approvedBy', 'approvedAt', 'updatedAt'
+          ])
+          && request.resource.data.status in ['pending', 'live', 'rejected', 'removed']
           && (
             request.resource.data.status != 'live'
-            || resource.data.paymentStatus == 'paid'
+            || (
+              request.resource.data.verified == true
+              && request.resource.data.approvedBy == request.auth.uid
+              && resource.data.paymentStatus == 'paid'
+              && resource.data.paymentVerifiedAt != null
+              && resource.data.paymentReference is string
+            )
           )
         )
+        // Sellers may edit only their pending listing content.
         || (
           resource.data.sellerUid == request.auth.uid
           && resource.data.status == 'pending'
           && request.resource.data.status == 'pending'
           && request.resource.data.paymentStatus == 'not_paid'
+          && request.resource.data.verified == false
           && request.resource.data.sellerUid == resource.data.sellerUid
+          && request.resource.data.sellerEmail == resource.data.sellerEmail
+          && request.resource.data.title is string
+          && request.resource.data.title.size() >= 1
+          && request.resource.data.description is string
+          && request.resource.data.description.size() >= 1
+          && request.resource.data.price is number
+          && request.resource.data.price > 0
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'title', 'category', 'condition', 'description', 'price',
+            'currency', 'country', 'city', 'sellerName', 'phone',
+            'imageUrls', 'updatedAt'
+          ])
         )
       );
 
